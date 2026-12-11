@@ -1,5 +1,5 @@
 -- ============================================================================
--- Sede401 — Modelagem de Banco de Dados MySQL (Hostinger / MySQL 8.0 / MariaDB)
+-- PoloFiscal — Modelagem de Banco de Dados MySQL (Hostinger / MySQL 8.0 / MariaDB)
 -- ============================================================================
 -- Este script pode ser importado diretamente no phpMyAdmin da Hostinger.
 -- Todas as tabelas usam engine InnoDB e charset utf8mb4_unicode_ci para
@@ -10,7 +10,7 @@ SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
 -- ----------------------------------------------------------------------------
--- 1. USUÁRIOS (Responsáveis legais dos clientes e administradores do Sede401)
+-- 1. USUÁRIOS (Responsáveis legais dos clientes e administradores da PoloFiscal)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS users (
   id                CHAR(36)      NOT NULL,

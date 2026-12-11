@@ -1,18 +1,19 @@
 /**
  * @file src/components/landing/PlanSelector.tsx
- * @description Seletor interativo de planos com dupla filtragem:
- * 1. Perfil da empresa: "Prestador de Serviços / TI / Consultoria" vs. "Comércio / E-commerce (IE)"
- * 2. Ciclo de pagamento: "Mensal" vs. "Anual (10% OFF)" — alinhado às faturas do Painel do Cliente.
- *
- * Estética limpa de alto contraste: destaque cirúrgico no plano recomendado sem
- * poluição visual, mantendo o fluxo de pré-contratação conectado ao modelo `LeadCheckoutIntent`.
+ * @description Seletor de planos da PoloFiscal otimizado para Mobile-First:
+ * - Mobile (`< md`): exibe direto o filtro Mensal / Anual (−10%) e os 2 planos
+ *   claros e diretos (sem os 2 botões de perfil acima para não exigir rolagem extra).
+ * - Desktop (`>= md`): mantém também o filtro interativo de perfil (Serviços vs.
+ *   Comércio/IE) destacando instantaneamente o plano recomendado ao lado.
+ * - O formulário de pré-contratação envia para `POST /api/checkout/lead`,
+ *   gravando diretamente nas tabelas `users`, `companies` e `subscriptions` do MySQL.
  */
 
 "use client";
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -38,6 +39,11 @@ const LEGAL_NATURE_OPTIONS: readonly {
   { value: "EI", label: "EI (Empresário Individual)" },
 ] as const;
 
+interface CheckoutResponseState {
+  readonly intent: LeadCheckoutIntent;
+  readonly persisted: boolean;
+}
+
 export function PlanSelector() {
   const [selectedProfileId, setSelectedProfileId] =
     React.useState<BusinessProfileId>("servicos");
@@ -47,8 +53,10 @@ export function PlanSelector() {
   const [checkoutPlan, setCheckoutPlan] = React.useState<FiscalPlan | null>(
     null
   );
-  const [submittedIntent, setSubmittedIntent] =
-    React.useState<LeadCheckoutIntent | null>(null);
+  const [submittedState, setSubmittedState] =
+    React.useState<CheckoutResponseState | null>(null);
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [submitError, setSubmitError] = React.useState<string | null>(null);
 
   const [fullName, setFullName] = React.useState("");
   const [email, setEmail] = React.useState("");
@@ -61,37 +69,71 @@ export function PlanSelector() {
     BUSINESS_PROFILES[0];
 
   function openCheckoutForPlan(plan: FiscalPlan) {
-    setSubmittedIntent(null);
+    setSubmittedState(null);
+    setSubmitError(null);
     setCheckoutPlan(plan);
   }
 
-  function handleCheckoutSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleCheckoutSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!checkoutPlan) return;
+    if (!checkoutPlan || isSubmitting) return;
 
     const payload: LeadCheckoutIntent = {
       fullName: fullName.trim(),
       email: email.trim(),
       whatsappNumber: whatsappNumber.trim(),
       selectedPlanId: checkoutPlan.id,
-      businessProfile: selectedProfileId,
+      businessProfile: checkoutPlan.includesStateRegistration
+        ? "comercio"
+        : "servicos",
       legalNature,
       billingCycle,
     };
 
-    setSubmittedIntent(payload);
+    setIsSubmitting(true);
+    setSubmitError(null);
+
+    try {
+      const response = await fetch("/api/checkout/lead", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const result = (await response.json()) as {
+        ok?: boolean;
+        persisted?: boolean;
+        message?: string;
+      };
+
+      if (!response.ok || !result.ok) {
+        setSubmitError(
+          result.message ?? "Não foi possível enviar sua solicitação."
+        );
+        return;
+      }
+
+      setSubmittedState({
+        intent: payload,
+        persisted: Boolean(result.persisted),
+      });
+    } catch {
+      setSubmitError("Falha de conexão. Tente novamente em alguns segundos.");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
     <section
       id="planos"
       aria-labelledby="planos-heading"
-      className="scroll-mt-20 py-16 sm:py-24"
+      className="scroll-mt-20 py-14 sm:py-20 lg:py-24"
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
-        {/* Cabeçalho editorial assimétrico */}
+        {/* Cabeçalho + Filtro Mensal / Anual */}
         <ScrollReveal>
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
             <div className="max-w-xl">
               <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#2563EB]">
                 01 / Planos
@@ -100,11 +142,11 @@ export function PlanSelector() {
                 id="planos-heading"
                 className="mt-2.5 text-2xl font-extrabold tracking-tight text-[#090D16] sm:text-4xl"
               >
-                Estrutura fiscal sob medida para o seu CNAE.
+                Escolha o plano ideal para o seu CNPJ.
               </h2>
             </div>
 
-            {/* Controle tátil Mensal vs Anual */}
+            {/* Controle tátil Mensal vs Anual (mantido no Mobile e Desktop) */}
             <div
               role="group"
               aria-label="Ciclo de cobrança"
@@ -114,7 +156,7 @@ export function PlanSelector() {
                 type="button"
                 onClick={() => setBillingCycle("monthly")}
                 className={cn(
-                  "flex-1 rounded-lg px-4 py-2 text-xs font-semibold transition-all cursor-pointer sm:flex-none",
+                  "flex-1 rounded-lg px-4 py-2.5 text-xs font-semibold transition-all cursor-pointer sm:flex-none sm:py-2",
                   billingCycle === "monthly"
                     ? "bg-[#090D16] text-white shadow-xs"
                     : "text-slate-600 hover:text-[#090D16]"
@@ -126,7 +168,7 @@ export function PlanSelector() {
                 type="button"
                 onClick={() => setBillingCycle("annual")}
                 className={cn(
-                  "inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition-all cursor-pointer sm:flex-none",
+                  "inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-4 py-2.5 text-xs font-semibold transition-all cursor-pointer sm:flex-none sm:py-2",
                   billingCycle === "annual"
                     ? "bg-[#090D16] text-white shadow-xs"
                     : "text-slate-600 hover:text-[#090D16]"
@@ -148,16 +190,16 @@ export function PlanSelector() {
           </div>
         </ScrollReveal>
 
-        {/* Seletor de Perfil (Mobile-First segmentado) */}
-        <ScrollReveal delayMs={80}>
+        {/* Seletor de Perfil (exibido apenas no Desktop onde os 2 cards ficam lado a lado) */}
+        <ScrollReveal delayMs={60} className="hidden md:block">
           <div className="mt-8">
             <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-              1. Escolha o perfil da sua empresa
+              Filtrar recomendação pelo perfil da empresa
             </p>
             <div
               role="radiogroup"
               aria-label="Selecione o perfil da sua empresa"
-              className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+              className="grid grid-cols-2 gap-3"
             >
               {BUSINESS_PROFILES.map((profile) => {
                 const isSelected = profile.id === selectedProfileId;
@@ -170,7 +212,7 @@ export function PlanSelector() {
                     aria-checked={isSelected}
                     onClick={() => setSelectedProfileId(profile.id)}
                     className={cn(
-                      "flex min-h-16 flex-col items-start rounded-2xl border p-4 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer sm:p-5",
+                      "flex min-h-16 flex-col items-start rounded-2xl border p-5 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer",
                       isSelected
                         ? "border-[#2563EB] bg-white shadow-soft ring-1 ring-[#2563EB]/20"
                         : "border-slate-200/80 bg-white/60 hover:border-slate-300 hover:bg-white"
@@ -206,7 +248,7 @@ export function PlanSelector() {
             </div>
 
             {activeProfile && (
-              <p className="mt-3 text-xs leading-relaxed text-slate-600 sm:text-sm">
+              <p className="mt-3 text-sm leading-relaxed text-slate-600">
                 <span className="font-semibold text-[#059669]">
                   Recomendação:{" "}
                 </span>
@@ -216,39 +258,40 @@ export function PlanSelector() {
           </div>
         </ScrollReveal>
 
-        {/* Grade de Planos */}
-        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
+        {/* Grade de Planos (direto ao ponto no mobile, lado a lado no desktop) */}
+        <div className="mt-6 grid grid-cols-1 gap-5 md:mt-8 lg:grid-cols-2 lg:gap-8">
           {FISCAL_PLANS.map((plan, index) => {
-            const isRecommended = activeProfile?.recommendedPlanId === plan.id;
+            const isRecommendedDesktop =
+              activeProfile?.recommendedPlanId === plan.id;
             const displayedPrice =
               billingCycle === "monthly"
                 ? plan.monthlyPriceBRL
                 : plan.annualMonthlyEquivalentBRL;
 
             return (
-              <ScrollReveal key={plan.id} delayMs={index * 90}>
+              <ScrollReveal key={plan.id} delayMs={index * 80}>
                 <article
                   className={cn(
                     "flex h-full flex-col justify-between rounded-2xl border bg-white p-6 transition-all duration-300 sm:p-8",
-                    isRecommended
-                      ? "border-[#090D16] shadow-soft-lg ring-1 ring-[#090D16]/10"
-                      : "border-slate-200/80 shadow-soft opacity-95 hover:border-slate-300"
+                    isRecommendedDesktop
+                      ? "border-slate-200/80 shadow-soft md:border-[#090D16] md:shadow-soft-lg md:ring-1 md:ring-[#090D16]/10"
+                      : "border-slate-200/80 shadow-soft md:opacity-95 md:hover:border-slate-300"
                   )}
                 >
                   <div>
-                    {/* Cabeçalho do card */}
+                    {/* Etiqueta do perfil direto no card */}
                     <div className="flex items-center justify-between gap-3">
                       <span
                         className={cn(
                           "font-mono text-[11px] font-semibold uppercase tracking-[0.12em]",
-                          isRecommended ? "text-[#059669]" : "text-slate-400"
+                          plan.includesStateRegistration
+                            ? "text-[#2563EB]"
+                            : "text-[#059669]"
                         )}
                       >
-                        {isRecommended
-                          ? `● ${plan.recommendedBadgeLabel}`
-                          : plan.includesStateRegistration
-                            ? "Comércio · ICMS"
-                            : "Serviços · NFS-e"}
+                        {plan.includesStateRegistration
+                          ? "● Comércio · E-commerce (IE)"
+                          : "● Serviços · TI · Consultoria"}
                       </span>
 
                       {billingCycle === "annual" && (
@@ -258,17 +301,17 @@ export function PlanSelector() {
                       )}
                     </div>
 
-                    <h3 className="mt-3 text-2xl font-extrabold tracking-tight text-[#090D16]">
+                    <h3 className="mt-3 text-xl font-extrabold tracking-tight text-[#090D16] sm:text-2xl">
                       {plan.name}
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-slate-600">
                       {plan.tagline}
                     </p>
 
-                    {/* Preço com alinhamento tabular */}
-                    <div className="mt-6 border-y border-slate-100 py-5">
+                    {/* Preço tabular */}
+                    <div className="mt-5 border-y border-slate-100 py-4 sm:mt-6 sm:py-5">
                       <div className="flex items-baseline gap-1.5">
-                        <span className="font-display text-4xl font-extrabold tracking-tight tabular-nums text-[#090D16]">
+                        <span className="font-display text-3xl font-extrabold tracking-tight tabular-nums text-[#090D16] sm:text-4xl">
                           {formatBRL(displayedPrice)}
                         </span>
                         <span className="text-sm font-medium text-slate-500">
@@ -283,11 +326,11 @@ export function PlanSelector() {
                     </div>
 
                     {/* Lista de recursos */}
-                    <ul className="mt-6 space-y-3">
+                    <ul className="mt-5 space-y-2.5 sm:mt-6 sm:space-y-3">
                       {plan.features.map((feature) => (
                         <li
                           key={feature.id}
-                          className="flex items-start gap-3 text-sm leading-relaxed"
+                          className="flex items-start gap-2.5 text-sm leading-relaxed"
                         >
                           <Check
                             className={cn(
@@ -313,16 +356,16 @@ export function PlanSelector() {
                   </div>
 
                   {/* CTA do plano */}
-                  <div className="mt-8">
+                  <div className="mt-7 sm:mt-8">
                     <Button
                       type="button"
                       size="lg"
-                      variant={isRecommended ? "default" : "outline"}
+                      variant={isRecommendedDesktop ? "default" : "outline"}
                       className={cn(
                         "h-12 w-full rounded-xl text-[15px]",
-                        isRecommended
-                          ? "bg-[#2563EB] hover:bg-[#1D4ED8]"
-                          : "border-slate-300 text-[#090D16] hover:bg-slate-50"
+                        isRecommendedDesktop
+                          ? "bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+                          : "border-[#090D16] bg-[#090D16] text-white hover:bg-slate-800 md:border-slate-300 md:bg-white md:text-[#090D16] md:hover:bg-slate-50"
                       )}
                       onClick={() => openCheckoutForPlan(plan)}
                     >
@@ -337,13 +380,14 @@ export function PlanSelector() {
         </div>
       </div>
 
-      {/* Modal de pré-contratação conectado ao fluxo do Conta Azul */}
+      {/* Modal de pré-contratação conectado ao MySQL (`/api/checkout/lead`) */}
       <Dialog
         open={checkoutPlan !== null}
         onOpenChange={(open) => {
           if (!open) {
             setCheckoutPlan(null);
-            setSubmittedIntent(null);
+            setSubmittedState(null);
+            setSubmitError(null);
           }
         }}
       >
@@ -363,20 +407,21 @@ export function PlanSelector() {
                   Reserve seu endereço na SC-401
                 </DialogTitle>
                 <DialogDescription>
-                  Informe os dados iniciais para gerar seu boleto/PIX via Conta
-                  Azul e liberar o acesso ao Painel do Cliente.
+                  Informe seus dados iniciais para registrar seu pedido e
+                  liberar o acesso ao Painel do Cliente.
                 </DialogDescription>
               </DialogHeader>
 
-              {submittedIntent ? (
+              {submittedState ? (
                 <div className="mt-4 space-y-4">
                   <div className="rounded-xl border border-[#10B981]/30 bg-[#10B981]/10 p-4 text-sm text-emerald-950">
-                    <p className="font-bold">Pré-cadastro registrado</p>
+                    <p className="font-bold">Solicitação registrada!</p>
                     <p className="mt-1 leading-relaxed text-emerald-900/90">
-                      Obrigado, <strong>{submittedIntent.fullName}</strong>. Ao
-                      conectar o banco MySQL e a API v2 do Conta Azul, este
-                      passo gera automaticamente o boleto/PIX e libera seu
-                      contrato no Painel do Cliente.
+                      Obrigado,{" "}
+                      <strong>{submittedState.intent.fullName}</strong>.{" "}
+                      {submittedState.persisted
+                        ? "Seus dados já foram gravados com segurança no sistema PoloFiscal. Em breve enviaremos o boleto/PIX e o contrato digital."
+                        : "Pedido validado em modo demonstração. Assim que as variáveis do MySQL forem adicionadas na Hostinger, os pedidos passam a gravar automaticamente no banco."}
                     </p>
                   </div>
                   <div className="grid grid-cols-2 gap-2.5">
@@ -474,9 +519,32 @@ export function PlanSelector() {
                     </select>
                   </div>
 
-                  <Button type="submit" size="lg" className="mt-2 w-full">
-                    Gerar cobrança e continuar
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  {submitError && (
+                    <p className="rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+                      {submitError}
+                    </p>
+                  )}
+
+                  <Button
+                    type="submit"
+                    size="lg"
+                    disabled={isSubmitting}
+                    className="mt-2 w-full"
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <Loader2
+                          className="h-4 w-4 animate-spin"
+                          aria-hidden="true"
+                        />
+                        Registrando...
+                      </>
+                    ) : (
+                      <>
+                        Solicitar contratação
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </>
+                    )}
                   </Button>
                 </form>
               )}

@@ -1,18 +1,17 @@
 /**
  * @file src/lib/db.ts
- * @description Configuração e validação de conexão para o banco MySQL da Hostinger.
+ * @description Pool de conexões MySQL real (`mysql2/promise`) para o banco
+ * da Hostinger (`u910951954_polofiscalSC`).
  *
- * IMPORTANTE SOBRE HOSTINGER MYSQL + NEXT.JS:
- * ----------------------------------------------------------------------------
- * 1. Em hospedagem compartilhada da Hostinger, o acesso externo ao MySQL exige
- *    liberar o IP remoto em "MySQL Remoto" no hPanel (ou hospedar o app Node
- *    na própria VPS/Cloud da Hostinger usando `127.0.0.1`).
- * 2. Para conectar a partir do Next.js (Server Components / Route Handlers),
- *    instale `mysql2` (`npm install mysql2`) ou Prisma/Drizzle apontando para
- *    a `DATABASE_URL` abaixo.
- * 3. Este módulo concentra a leitura segura das variáveis de ambiente no
- *    servidor, impedindo que credenciais vazem para o bundle do navegador.
+ * - Suporta configuração via variáveis separadas (`DB_HOST`, `DB_PORT`, `DB_USER`,
+ *   `DB_PASSWORD`, `DB_NAME`) ou string única (`DATABASE_URL`).
+ * - Usa singleton em `globalThis` para evitar esgotamento de conexões durante
+ *   hot-reload em desenvolvimento e reutilizar conexões em produção Node.js.
+ * - Retorna `null` de forma segura caso as variáveis ainda não estejam definidas,
+ *   permitindo build estático e pré-visualização local sem quebrar o app.
  */
+
+import mysql, { type Pool } from "mysql2/promise";
 
 export interface HostingerMySqlConfig {
   readonly host: string;
@@ -22,32 +21,72 @@ export interface HostingerMySqlConfig {
   readonly database: string;
 }
 
-/**
- * Retorna a configuração do MySQL da Hostinger a partir do ambiente do servidor,
- * ou `null` quando o projeto ainda está rodando em modo demonstração local.
- */
-export function getMySqlConfig(): HostingerMySqlConfig | null {
-  const host = process.env.DB_HOST;
-  const user = process.env.DB_USER;
-  const password = process.env.DB_PASSWORD;
-  const database = process.env.DB_NAME;
+declare global {
+  var __polofiscalMysqlPool: Pool | undefined;
+}
 
-  if (!host || !user || !password || !database) {
-    return null;
+export function getMySqlConfig(): HostingerMySqlConfig | null {
+  const host = process.env.DB_HOST?.trim();
+  const user = process.env.DB_USER?.trim();
+  const password = process.env.DB_PASSWORD;
+  const database = process.env.DB_NAME?.trim();
+
+  if (host && user && password && database) {
+    return {
+      host,
+      port: Number(process.env.DB_PORT ?? 3306),
+      user,
+      password,
+      database,
+    };
   }
 
-  return {
-    host,
-    port: Number(process.env.DB_PORT ?? 3306),
-    user,
-    password,
-    database,
-  };
+  return null;
+}
+
+export function isDatabaseConfigured(): boolean {
+  return Boolean(process.env.DATABASE_URL?.trim()) || getMySqlConfig() !== null;
 }
 
 /**
- * Verifica se a aplicação já está configurada com o banco MySQL real.
+ * Retorna o pool singleton do MySQL pronto para consultas parametrizadas.
+ * Retorna `null` se o banco ainda não tiver variáveis configuradas no servidor.
  */
-export function isDatabaseConfigured(): boolean {
-  return getMySqlConfig() !== null;
+export function getDbPool(): Pool | null {
+  if (globalThis.__polofiscalMysqlPool) {
+    return globalThis.__polofiscalMysqlPool;
+  }
+
+  const databaseUrl = process.env.DATABASE_URL?.trim();
+  if (databaseUrl) {
+    const pool = mysql.createPool({
+      uri: databaseUrl,
+      waitForConnections: true,
+      connectionLimit: 10,
+      queueLimit: 0,
+      charset: "utf8mb4",
+    });
+    globalThis.__polofiscalMysqlPool = pool;
+    return pool;
+  }
+
+  const config = getMySqlConfig();
+  if (!config) {
+    return null;
+  }
+
+  const pool = mysql.createPool({
+    host: config.host,
+    port: config.port,
+    user: config.user,
+    password: config.password,
+    database: config.database,
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0,
+    charset: "utf8mb4",
+  });
+
+  globalThis.__polofiscalMysqlPool = pool;
+  return pool;
 }
