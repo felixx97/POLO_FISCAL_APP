@@ -93,16 +93,20 @@ export function Hero() {
             </ScrollReveal>
 
             <ScrollReveal delayMs={40}>
-              <h1 className="mt-3.5 text-[2rem] font-extrabold leading-[1.08] tracking-[-0.035em] text-[#090D16] sm:text-5xl lg:text-[3.35rem]">
-                Endereço fiscal na SC-401,{" "}
-                <span className="text-[#2563EB]">sem expor sua casa.</span>
+              <h1 className="mt-3.5 text-[1.9rem] font-extrabold leading-[1.12] tracking-[-0.03em] text-[#090D16] sm:text-4xl lg:text-[2.95rem]">
+                Endereço Fiscal em Florianópolis para{" "}
+                <span className="text-[#2563EB]">
+                  abrir ou regularizar seu CNPJ.
+                </span>
               </h1>
             </ScrollReveal>
 
             <ScrollReveal delayMs={90}>
-              <p className="mt-4 max-w-lg text-base leading-relaxed text-slate-600 sm:text-lg">
-                Abra ou transfira seu CNPJ em Florianópolis em até 24h úteis —
-                com contrato digital, IPTU e opção de Inscrição Estadual.
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-[17px]">
+                Registre sua empresa no polo tecnológico da SC-401 com contrato
+                digital, documentação para Junta Comercial e opção de Inscrição
+                Estadual. Contratação 100% online, sem fiador e com gestão de
+                correspondências via WhatsApp.
               </p>
             </ScrollReveal>
 
