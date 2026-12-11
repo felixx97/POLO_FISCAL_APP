@@ -17,7 +17,7 @@ import { MOCK_CLIENT_DASHBOARD } from "@/data/mock-dashboard";
 export const metadata: Metadata = {
   title: "Painel do Cliente",
   description:
-    "Acompanhe seus boletos mensais e anuais, código PIX, contrato assinado, IPTU e correspondências da sua sede fiscal na SC-401.",
+    "Acompanhe suas faturas no cartão de crédito recorrente e boletos, contrato assinado, IPTU, AVCB, Habite-se e correspondências na SC-401.",
   robots: {
     index: false,
     follow: false,

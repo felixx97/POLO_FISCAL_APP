@@ -1,10 +1,8 @@
 /**
  * @file src/data/mock-dashboard.ts
- * @description Dados demonstrativos tipados para o Painel do Cliente (`/painel`).
- *
- * Quando o banco MySQL da Hostinger e a API v2 da Conta Azul forem conectados,
- * este arquivo será substituído por consultas reais no Server Component da rota
- * `/painel` usando `src/lib/db.ts` e `src/services/crm-sync.service.ts`.
+ * @description Dados demonstrativos tipados para o Painel do Cliente (`/painel`),
+ * alinhados com pagamento via Cartão de Crédito Recorrente / Boleto e kit
+ * documental completo (Contrato único, IPTU, AVCB e Habite-se).
  */
 
 import type { ClientDashboardData } from "@/types/billing";
@@ -30,7 +28,7 @@ export const MOCK_CLIENT_DASHBOARD: ClientDashboardData = {
         "Rodovia José Carlos Daux (SC-401), 4190 – Bloco B · High Tech Business Center, Saco Grande, Florianópolis/SC · CEP 88032-005",
     },
     subscription: {
-      subscriptionId: "sub_sede401_0089",
+      subscriptionId: "sub_polofiscal_0089",
       planId: "essencial",
       billingCycle: "monthly",
       amountBRL: 89,
@@ -51,58 +49,58 @@ export const MOCK_CLIENT_DASHBOARD: ClientDashboardData = {
       contaAzulChargeId: "ca_cobranca_202612",
       competenceLabel: "Dezembro / 2026",
       billingCycle: "monthly",
-      paymentMethod: "boleto_pix",
+      paymentMethod: "credit_card_recurring",
       amountBRL: 89,
       dueDate: "2026-12-15",
       status: "open",
+      cardSummary: "Visa •••• 4242 (Recorrente)",
+      paymentLinkUrl: "#pagamento-cartao-dezembro",
       boletoUrl: "#boleto-dezembro",
       boletoBarcode: "34191.79001 01043.510047 91020.150008 4 99280000008900",
-      pixCopyPaste:
-        "00020126580014BR.GOV.BCB.PIX0136polofiscal-contaazul-cobranca-202612520400005303986540589.005802BR5914POLOFISCAL SC 6013FLORIANOPOLIS62180514POLOFISCAL20266304A1B2",
     },
     {
       id: "inv_2026_11",
       contaAzulChargeId: "ca_cobranca_202611",
       competenceLabel: "Novembro / 2026",
       billingCycle: "monthly",
-      paymentMethod: "boleto_pix",
+      paymentMethod: "credit_card_recurring",
       amountBRL: 89,
       dueDate: "2026-11-15",
-      paidAt: "2026-11-13",
+      paidAt: "2026-11-15",
       status: "paid",
-      boletoUrl: "#boleto-novembro",
+      cardSummary: "Visa •••• 4242 (Recorrente)",
     },
     {
       id: "inv_2026_10",
       contaAzulChargeId: "ca_cobranca_202610",
       competenceLabel: "Outubro / 2026",
       billingCycle: "monthly",
-      paymentMethod: "boleto_pix",
+      paymentMethod: "credit_card_recurring",
       amountBRL: 89,
       dueDate: "2026-10-15",
-      paidAt: "2026-10-14",
+      paidAt: "2026-10-15",
       status: "paid",
-      boletoUrl: "#boleto-outubro",
+      cardSummary: "Visa •••• 4242 (Recorrente)",
     },
     {
       id: "inv_annual_preview",
       contaAzulChargeId: "ca_oferta_anual_2027",
       competenceLabel: "Anuidade 2027 (Opcional · 10% OFF)",
       billingCycle: "annual",
-      paymentMethod: "boleto_pix",
+      paymentMethod: "credit_card_recurring",
       amountBRL: 959,
       dueDate: "2027-01-10",
       status: "open",
+      cardSummary: "Cartão de crédito recorrente",
+      paymentLinkUrl: "#pagamento-anual",
       boletoUrl: "#boleto-anual",
       boletoBarcode: "34191.79001 01043.510047 91020.150008 9 99540000095900",
-      pixCopyPaste:
-        "00020126580014BR.GOV.BCB.PIX0136sede401-contaazul-anuidade-20275204000053039865406959.005802BR5914SEDE401 FISCAL6013FLORIANOPOLIS62180514SEDE401ANU20276304C3D4",
     },
   ],
   documents: [
     {
       id: "doc_contract",
-      title: "Contrato de Endereço Fiscal Assinado",
+      title: "Contrato Único de Endereço Fiscal Assinado",
       category: "contract",
       status: "available",
       updatedAt: "15/08/2026",
@@ -119,13 +117,22 @@ export const MOCK_CLIENT_DASHBOARD: ClientDashboardData = {
       downloadUrl: "#iptu-pdf",
     },
     {
-      id: "doc_viability",
-      title: "Declaração para Viabilidade JUCESC / PMF",
-      category: "viability",
+      id: "doc_avcb",
+      title: "AVCB — Auto de Vistoria do Corpo de Bombeiros",
+      category: "avcb",
       status: "available",
       updatedAt: "15/08/2026",
-      fileSizeLabel: "PDF · 290 KB",
-      downloadUrl: "#viabilidade-pdf",
+      fileSizeLabel: "PDF · 680 KB",
+      downloadUrl: "#avcb-pdf",
+    },
+    {
+      id: "doc_habite_se",
+      title: "Habite-se — High Tech Business Center (SC-401, 4190)",
+      category: "habite_se",
+      status: "available",
+      updatedAt: "15/08/2026",
+      fileSizeLabel: "PDF · 540 KB",
+      downloadUrl: "#habite-se-pdf",
     },
   ],
   correspondences: [

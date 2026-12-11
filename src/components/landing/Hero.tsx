@@ -30,7 +30,7 @@ const HERO_METRICS = [
     label: "Liberação do kit",
     value: "24h",
     suffix: " úteis",
-    detail: "Contrato + cópia do IPTU",
+    detail: "IPTU, AVCB e Habite-se após pagamento",
   },
   {
     label: "Economia anual",

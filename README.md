@@ -10,7 +10,7 @@ O **PoloFiscal** conecta empreendedores (MEI, EI, SLU, LTDA, S.A. e e-commerces)
 
 A plataforma opera em duas frentes integradas:
 1. **Vitrine de Conversão Pública (`/`)**: Landing Page otimizada para SEO local no Google, seletor interativo por perfil tributário (*Serviços/TI* vs. *Comércio/E-commerce com Inscrição Estadual*) e ciclo (*Mensal* vs. *Anual*), comparativo de economia, galeria real do espaço e FAQ.
-2. **Painel do Cliente (`/painel`)**: Experiência estilo aplicativo nativo (PWA) para o cliente acompanhar boletos e PIX mensais ou anuais (sincronizados com a **Conta Azul**), baixar contrato assinado e IPTU, copiar seu endereço fiscal homologado e visualizar avisos de correspondências recebidas.
+2. **Painel do Cliente (`/painel`)**: Experiência estilo aplicativo nativo (PWA) para o cliente acompanhar faturas mensais ou anuais no **cartão de crédito recorrente** ou boleto (sincronizados com a **Conta Azul**), baixar contrato único assinado, IPTU, AVCB e Habite-se (liberados após confirmação do pagamento), copiar seu endereço fiscal homologado e visualizar avisos de correspondências recebidas.
 
 ---
 
@@ -66,9 +66,9 @@ O projeto segue o padrão modular do **Next.js 15 App Router**, priorizando **Re
 1. **Escolha e Contratação (`/`)**: O cliente seleciona seu perfil (*Serviços* → R$ 89/mês ou *Comércio/IE* → R$ 139/mês), escolhe cobrança **mensal ou anual** e preenche os dados iniciais.
 2. **Sincronização Financeira (Conta Azul API v2)**:
    - O backend cadastra/atualiza o cliente no módulo **Pessoas** (`/v1/pessoas`).
-   - Cria o **Contrato Recorrente / Venda** e gera a cobrança (**Boleto / PIX**) via **Receba Fácil**.
-   - Os dados da cobrança (link do PDF, linha digitável e PIX Copia e Cola) são espelhados na tabela `invoices` do **MySQL**.
-3. **Acompanhamento no Painel (`/painel`)**: O cliente acessa suas faturas mensais ou anuais, copia o código PIX/boleto, baixa o contrato assinado + IPTU e acompanha as correspondências.
+   - Cria o **Contrato Recorrente / Venda** e gera a cobrança (**Cartão de Crédito Recorrente** ou **Boleto**).
+   - Os dados da cobrança são espelhados na tabela `invoices` do **MySQL**.
+3. **Acompanhamento no Painel (`/painel`)**: Após a confirmação do pagamento, o cliente acessa o contrato único, IPTU, AVCB e Habite-se no painel, acompanha faturas recorrentes e recebe avisos de correspondências.
 4. **Operação Burocrática (Parceiro Operacional)**: Confirmado o pagamento, o operador envia o contrato na plataforma de assinatura digital e disponibiliza o kit de regularização (JUCESC / Prefeitura / SEF-SC).
 
 ---

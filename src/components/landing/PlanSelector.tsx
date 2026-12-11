@@ -320,8 +320,8 @@ export function PlanSelector() {
                       </div>
                       <p className="mt-1.5 text-xs text-slate-500">
                         {billingCycle === "annual"
-                          ? `Cobrança anual única de ${formatBRL(plan.annualTotalBRL)} via Boleto ou PIX`
-                          : plan.priceNote}
+                          ? `Cobrança anual de ${formatBRL(plan.annualTotalBRL)} no cartão de crédito recorrente ou boleto`
+                          : `${plan.priceNote} · Cartão recorrente ou boleto`}
                       </p>
                     </div>
 
@@ -420,8 +420,8 @@ export function PlanSelector() {
                       Obrigado,{" "}
                       <strong>{submittedState.intent.fullName}</strong>.{" "}
                       {submittedState.persisted
-                        ? "Seus dados já foram gravados com segurança no sistema PoloFiscal. Em breve enviaremos o boleto/PIX e o contrato digital."
-                        : "Pedido validado em modo demonstração. Assim que as variáveis do MySQL forem adicionadas na Hostinger, os pedidos passam a gravar automaticamente no banco."}
+                        ? "Seus dados já foram gravados com segurança no sistema PoloFiscal. Após a confirmação do pagamento (cartão de crédito recorrente ou boleto), liberamos o contrato digital junto com o IPTU, AVCB e Habite-se."
+                        : "Pedido validado em modo demonstração. Após a confirmação do pagamento, o contrato e a documentação completa (IPTU, AVCB e Habite-se) são liberados no Painel do Cliente."}
                     </p>
                   </div>
                   <div className="grid grid-cols-2 gap-2.5">

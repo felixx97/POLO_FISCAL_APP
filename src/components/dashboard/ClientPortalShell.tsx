@@ -8,10 +8,10 @@
  * - Desktop: barra lateral minimalista fixa (240px) + área de trabalho limpa.
  *
  * Funcionalidades integradas ao contrato da API v2 do Conta Azul e MySQL:
- * - Visualização de faturas/boletos mensais e anuais com filtro de status
- * - Cópia em 1 toque do código PIX Copia e Cola e Linha Digitável do boleto
+ * - Visualização de faturas mensais e anuais (cartão de crédito recorrente e boleto)
+ * - Cópia em 1 toque da linha digitável do boleto e status do cartão recorrente
  * - Endereço fiscal homologado na SC-401 com botão de copiar para o contador
- * - Download de documentos (Contrato, IPTU) e log de correspondências
+ * - Download de documentos (Contrato único, IPTU, AVCB, Habite-se) e log de correspondências
  * - Perfil da empresa, dados fiscais e status de sincronização Conta Azul
  */
 
@@ -25,11 +25,11 @@ import {
   Building2,
   Check,
   Copy,
+  CreditCard,
   Download,
   FileText,
   Home,
   Mail,
-  QrCode,
   Receipt,
   RefreshCw,
   ShieldCheck,
@@ -55,8 +55,8 @@ const NAV_TABS: readonly {
   { id: "overview", label: "Visão Geral", shortLabel: "Resumo", icon: Home },
   {
     id: "invoices",
-    label: "Boletos e PIX",
-    shortLabel: "Boletos",
+    label: "Faturas e Cartão",
+    shortLabel: "Faturas",
     icon: Receipt,
   },
   {
@@ -253,8 +253,9 @@ export function ClientPortalShell({ data }: ClientPortalShellProps) {
                         {data.user.company.fiscalAddressFormatted}
                       </p>
                       <p className="mt-1.5 text-xs text-slate-500">
-                        Envie este endereço ao seu contador junto com o contrato
-                        e o IPTU para protocolo na JUCESC e Prefeitura.
+                        Envie este endereço ao seu contador junto com o contrato,
+                        IPTU, AVCB e Habite-se (liberados após confirmação do
+                        pagamento) para protocolo na JUCESC e Prefeitura.
                       </p>
                     </div>
 
@@ -321,30 +322,29 @@ export function ClientPortalShell({ data }: ClientPortalShellProps) {
                         </div>
 
                         <div className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                          {nextInvoice.pixCopyPaste && (
-                            <Button
-                              type="button"
-                              className="h-11 w-full rounded-xl bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
-                              onClick={() =>
-                                handleCopy(
-                                  `pix-${nextInvoice.id}`,
-                                  nextInvoice.pixCopyPaste ?? ""
-                                )
-                              }
-                            >
-                              {copiedKey === `pix-${nextInvoice.id}` ? (
-                                <>
-                                  <Check className="h-4 w-4" aria-hidden="true" />
-                                  PIX copiado!
-                                </>
-                              ) : (
-                                <>
-                                  <QrCode className="h-4 w-4" aria-hidden="true" />
-                                  Copiar PIX Copia e Cola
-                                </>
-                              )}
-                            </Button>
-                          )}
+                          <Button
+                            type="button"
+                            className="h-11 w-full rounded-xl bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+                            onClick={() =>
+                              handleCopy(
+                                `card-${nextInvoice.id}`,
+                                nextInvoice.cardSummary ?? "Cartão recorrente"
+                              )
+                            }
+                          >
+                            {copiedKey === `card-${nextInvoice.id}` ? (
+                              <>
+                                <Check className="h-4 w-4" aria-hidden="true" />
+                                Cartão recorrente ativo
+                              </>
+                            ) : (
+                              <>
+                                <CreditCard className="h-4 w-4" aria-hidden="true" />
+                                {nextInvoice.cardSummary ??
+                                  "Pagar no cartão recorrente"}
+                              </>
+                            )}
+                          </Button>
                           {nextInvoice.boletoBarcode && (
                             <Button
                               type="button"
@@ -406,7 +406,7 @@ export function ClientPortalShell({ data }: ClientPortalShellProps) {
                             className="h-4 w-4 text-[#10B981]"
                             aria-hidden="true"
                           />
-                          IPTU SC-401 disponível
+                          IPTU, AVCB e Habite-se liberados
                         </span>
                         <span className="font-mono text-xs text-[#059669]">
                           OK
@@ -513,7 +513,8 @@ export function ClientPortalShell({ data }: ClientPortalShellProps) {
                     ))}
                   </div>
                   <p className="text-xs text-slate-500">
-                    Cobranças mensais e anuais geradas via Conta Azul
+                    Cobranças mensais e anuais via cartão de crédito recorrente
+                    ou boleto (Conta Azul)
                   </p>
                 </div>
 
@@ -579,31 +580,29 @@ export function ClientPortalShell({ data }: ClientPortalShellProps) {
                       {/* Ações de pagamento para faturas abertas */}
                       {invoice.status !== "paid" && (
                         <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
-                          {invoice.pixCopyPaste && (
-                            <Button
-                              type="button"
-                              size="sm"
-                              className="h-9 rounded-lg"
-                              onClick={() =>
-                                handleCopy(
-                                  `list-pix-${invoice.id}`,
-                                  invoice.pixCopyPaste ?? ""
-                                )
-                              }
-                            >
-                              {copiedKey === `list-pix-${invoice.id}` ? (
-                                <>
-                                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                                  PIX copiado
-                                </>
-                              ) : (
-                                <>
-                                  <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
-                                  Copiar PIX
-                                </>
-                              )}
-                            </Button>
-                          )}
+                          <Button
+                            type="button"
+                            size="sm"
+                            className="h-9 rounded-lg"
+                            onClick={() =>
+                              handleCopy(
+                                `list-card-${invoice.id}`,
+                                invoice.cardSummary ?? "Cartão recorrente"
+                              )
+                            }
+                          >
+                            {copiedKey === `list-card-${invoice.id}` ? (
+                              <>
+                                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                                Recorrência ativa
+                              </>
+                            ) : (
+                              <>
+                                <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
+                                Cartão recorrente
+                              </>
+                            )}
+                          </Button>
                           {invoice.boletoBarcode && (
                             <Button
                               type="button"

@@ -70,7 +70,7 @@ export const FISCAL_PLANS: readonly FiscalPlan[] = [
       },
       {
         id: "ess-iptu",
-        text: "Contrato assinado + cópia do IPTU disponíveis no Painel do Cliente",
+        text: "Contrato único assinado + IPTU, AVCB e Habite-se disponíveis no Painel do Cliente",
       },
     ],
   },
@@ -108,7 +108,7 @@ export const FISCAL_PLANS: readonly FiscalPlan[] = [
       },
       {
         id: "ie-docs",
-        text: "Contrato com cláusula de Inscrição Estadual + IPTU no Painel do Cliente",
+        text: "Contrato único assinado + IPTU, AVCB e Habite-se disponíveis no Painel do Cliente",
       },
     ],
   },
@@ -174,22 +174,22 @@ export const ONBOARDING_STEPS: readonly OnboardingStep[] = [
     stepNumber: "01",
     title: "Escolha o plano online",
     description:
-      "Defina entre Fiscal Essencial ou Fiscal + Inscrição Estadual, em cobrança mensal ou anual, sem fiador e com boleto/PIX imediato.",
+      "Defina entre Fiscal Essencial ou Fiscal + Inscrição Estadual, em cobrança mensal ou anual no cartão de crédito recorrente ou boleto, sem fiador.",
     estimatedTime: "2 min",
   },
   {
     stepNumber: "02",
     title: "Envie seus documentos",
     description:
-      "Informe os dados do sócio e da empresa (ou abertura de novo CNPJ). Nossa operação valida e encaminha o contrato digital para assinatura.",
+      "Informe os dados do sócio e da empresa (ou abertura de novo CNPJ) e conclua o pagamento para iniciarmos a emissão do contrato digital.",
     estimatedTime: "100% online",
   },
   {
     stepNumber: "03",
-    title: "Receba o contrato e IPTU",
+    title: "Receba o kit após o pagamento",
     description:
-      "Baixe no Painel do Cliente o contrato assinado e a cópia do IPTU para protocolar na JUCESC, Prefeitura de Florianópolis e SEF-SC.",
-    estimatedTime: "Até 24h úteis",
+      "A liberação do contrato e de toda a documentação (IPTU, AVCB e Habite-se) ocorre somente após a confirmação do pagamento, pronta para protocolar na JUCESC e Prefeitura.",
+    estimatedTime: "Após pagamento · até 24h",
   },
 ] as const;
 
@@ -204,7 +204,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     id: "prazo-liberacao",
     question: "Qual é o prazo de liberação para abrir ou alterar meu CNPJ?",
     answer:
-      "Após a confirmação do pagamento e o envio dos documentos do responsável legal, nossa equipe realiza a conferência e disponibiliza o contrato assinado digitalmente + cópia do IPTU em até 24 horas úteis diretamente no seu Painel do Cliente.",
+      "O contrato digital e toda a documentação do imóvel (IPTU, AVCB e Habite-se) são liberados exclusivamente após a confirmação do pagamento e a conferência dos dados do responsável legal. Uma vez confirmado o pagamento, o kit completo fica disponível em até 24 horas úteis no seu Painel do Cliente.",
   },
   {
     id: "mei-ltda-tipos",

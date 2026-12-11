@@ -103,7 +103,7 @@ CREATE TABLE IF NOT EXISTS subscriptions (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------------------------
--- 5. FATURAS / BOLETOS / PIX (Espelho sincronizado da API v2 da Conta Azul)
+-- 5. FATURAS / CARTÃO RECORRENTE / BOLETOS (Espelho da API v2 da Conta Azul)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS invoices (
   id                   CHAR(36)     NOT NULL,
@@ -112,14 +112,15 @@ CREATE TABLE IF NOT EXISTS invoices (
   conta_azul_charge_id VARCHAR(100) NULL COMMENT 'ID da Cobranca/Parcela na Conta Azul',
   competence_label     VARCHAR(80)  NOT NULL COMMENT 'Ex.: Dezembro / 2026 ou Anuidade 2027',
   billing_cycle        ENUM('monthly', 'annual') NOT NULL DEFAULT 'monthly',
-  payment_method       ENUM('boleto', 'pix', 'boleto_pix') NOT NULL DEFAULT 'boleto_pix',
+  payment_method       ENUM('credit_card_recurring', 'boleto') NOT NULL DEFAULT 'credit_card_recurring',
   amount_cents         INT UNSIGNED NOT NULL,
   due_date             DATE         NOT NULL,
   paid_at              DATETIME     NULL,
   status               ENUM('open', 'paid', 'overdue', 'canceled') NOT NULL DEFAULT 'open',
+  card_summary         VARCHAR(60)  NULL COMMENT 'Resumo mascarado ex.: Visa **** 4242',
+  payment_link_url     TEXT         NULL,
   boleto_url           TEXT         NULL,
   boleto_barcode       VARCHAR(120) NULL,
-  pix_copy_paste       TEXT         NULL,
   last_synced_at       TIMESTAMP    NULL,
   created_at           TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at           TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -134,13 +135,13 @@ CREATE TABLE IF NOT EXISTS invoices (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------------------------
--- 6. DOCUMENTOS (Contratos assinados, IPTU, Viabilidade e KYC do cliente)
+-- 6. DOCUMENTOS (Contrato único, IPTU, AVCB, Habite-se, Viabilidade e KYC)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS documents (
   id              CHAR(36)     NOT NULL,
   company_id      CHAR(36)     NOT NULL,
   title           VARCHAR(160) NOT NULL,
-  category        ENUM('contract', 'iptu', 'viability', 'kyc') NOT NULL,
+  category        ENUM('contract', 'iptu', 'avcb', 'habite_se', 'viability', 'kyc') NOT NULL,
   status          ENUM('available', 'pending_signature', 'under_review') NOT NULL DEFAULT 'under_review',
   storage_path    VARCHAR(500) NOT NULL COMMENT 'Caminho privado no storage (S3/R2/Supabase/Servidor)',
   file_size_bytes INT UNSIGNED NULL,

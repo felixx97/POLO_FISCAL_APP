@@ -11,7 +11,7 @@
  * 2. Fluxo de Compra no Sede401:
  *    - `upsertCustomer()` -> cria/atualiza cliente em `/v1/pessoas`
  *    - `syncSubscription()` -> cria contrato recorrente ou venda no plano escolhido
- *    - `generateCharge()` -> gera Boleto/PIX em `/v1/financeiro/eventos-financeiros/contas-a-receber/gerar-cobranca`
+ *    - `generateCharge()` -> gera cobrança (Cartão de Crédito Recorrente ou Boleto) em `/v1/financeiro/eventos-financeiros/contas-a-receber/gerar-cobranca`
  * 3. Painel do Cliente (`/painel`):
  *    - `listCustomerInvoices()` -> consulta parcelas/boletos na Conta Azul e
  *      atualiza o espelho na tabela `invoices` do MySQL (pois a Conta Azul
@@ -45,7 +45,7 @@ export interface ICrmSyncAdapter {
     subscription: PlanSubscription
   ): Promise<CrmSyncResult<ExternalCrmReference>>;
 
-  /** Gera cobrança integrada (Boleto + PIX) e retorna os dados para o checkout/painel */
+  /** Gera cobrança integrada (Cartão Recorrente ou Boleto) e retorna os dados para o checkout/painel */
   generateCharge(
     user: UserAccount,
     subscription: PlanSubscription
@@ -124,7 +124,7 @@ export class ContaAzulCrmAdapter implements ICrmSyncAdapter {
       success: false,
       errorCode: "CONTA_AZUL_TOKEN_PENDING",
       errorMessage:
-        "Geração de Boleto/PIX via Receba Fácil pendente de autorização OAuth 2.0.",
+        "Geração de cobrança (Cartão Recorrente / Boleto) via Conta Azul pendente de autorização OAuth 2.0.",
     };
   }
 
@@ -208,14 +208,13 @@ export class MockCrmSyncAdapter implements ICrmSyncAdapter {
             ? "Anuidade Sede401"
             : "Mensalidade Atual",
         billingCycle: subscription.billingCycle,
-        paymentMethod: "boleto_pix",
+        paymentMethod: "credit_card_recurring",
         amountBRL: subscription.amountBRL,
         dueDate: subscription.nextDueDate ?? new Date().toISOString().slice(0, 10),
         status: "open",
+        cardSummary: "Cartão de crédito recorrente",
         boletoBarcode:
           "34191.79001 01043.510047 91020.150008 4 99280000008900",
-        pixCopyPaste:
-          "00020126580014BR.GOV.BCB.PIX0136sede401-mock-cobranca5204000053039865802BR",
       },
     };
   }
