@@ -28,7 +28,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ??
-  "https://fiscal.felixtec.com.br";
+  "https://polofiscal.com.br";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

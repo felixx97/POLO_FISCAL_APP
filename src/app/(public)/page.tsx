@@ -19,7 +19,7 @@ import { FAQ_ITEMS, FISCAL_PLANS } from "@/data/plans";
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ??
-  "https://fiscal.felixtec.com.br";
+  "https://polofiscal.com.br";
 
 function buildStructuredData() {
   return {
