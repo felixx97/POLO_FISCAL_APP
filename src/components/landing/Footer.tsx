@@ -14,7 +14,7 @@ export function Footer() {
 
   return (
     <footer className="border-t border-slate-200/80 bg-white">
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+      <div className="mx-auto max-w-6xl px-5 py-12 sm:px-6 lg:px-8 lg:py-16">
         {/* Faixa final em alto contraste */}
         <div className="mb-12 flex flex-col items-start justify-between gap-6 rounded-2xl bg-[#090D16] p-6 text-white sm:flex-row sm:items-center sm:p-9">
           <div className="max-w-xl">

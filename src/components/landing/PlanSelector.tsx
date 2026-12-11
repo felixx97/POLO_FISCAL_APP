@@ -88,7 +88,7 @@ export function PlanSelector() {
       aria-labelledby="planos-heading"
       className="scroll-mt-20 py-16 sm:py-24"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         {/* Cabeçalho editorial assimétrico */}
         <ScrollReveal>
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">

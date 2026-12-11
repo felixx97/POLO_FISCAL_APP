@@ -21,7 +21,7 @@ export function FAQ() {
       aria-labelledby="duvidas-heading"
       className="scroll-mt-20 border-t border-slate-200/80 py-16 sm:py-24"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Coluna editorial esquerda */}
           <ScrollReveal className="lg:col-span-4 lg:sticky lg:top-24 lg:self-start">

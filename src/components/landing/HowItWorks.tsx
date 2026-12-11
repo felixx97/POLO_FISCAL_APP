@@ -14,7 +14,7 @@ export function HowItWorks() {
       aria-labelledby="como-funciona-heading"
       className="scroll-mt-20 border-t border-slate-200/80 py-16 sm:py-24"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6 lg:px-8">
         <ScrollReveal>
           <div className="max-w-2xl">
             <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#2563EB]">
